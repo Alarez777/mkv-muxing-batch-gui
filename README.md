@@ -146,7 +146,7 @@ sudo apt install libxcb-cursor0
 ### Using Python Code Version
 
 1. Clone the repository :`git clone https://github.com/yaser01/mkv-muxing-batch-gui.git`.
-2. The main branch uses ``PySide6`` **6.12.0** (Qt 6.12 LTS) and is tested with `Python 3.14.10` on x64 systems.
+2. The main branch uses **PySide6-Essentials 6.12.0** (Qt 6.12 LTS) and is tested with `Python 3.14.10` on x64 systems.
 3. If you want to use on x32 systems you should switch to branch `develop-PySide2`: `git checkout develop-pyside2` which uses `PySide2 v5.14.0` and tested in `python 3.8.10`.
 4. After selecting the branch just make sure to use the mentioned python version as it's guaranteed to work perfect.
 5. Just run `pip install -r requirements.txt`.
@@ -157,7 +157,7 @@ sudo apt install libxcb-cursor0
 
 ### Building on Windows
 
-The Qt6 x64 build targets **Windows 10/11 x64**, Python **3.14.10**, PySide6
+The Qt6 x64 build targets **Windows 10/11 x64**, Python **3.14.10**, PySide6-Essentials
 **6.12.0** (Qt 6.12 LTS) and PyInstaller **6.22.3**:
 
 ```powershell

@@ -8,7 +8,7 @@ legacy `develop-PySide2` branch (PySide2/Qt5).
 | Component | Version |
 | --- | --- |
 | Python | 3.14.10 x64 |
-| PySide6 | 6.12.0 (Qt 6.12 LTS) |
+| PySide6-Essentials | 6.12.0 (Qt 6.12 LTS) |
 | psutil | 7.2.2 |
 | comtypes | 1.5.0 |
 | PyInstaller | 6.22.3 |
