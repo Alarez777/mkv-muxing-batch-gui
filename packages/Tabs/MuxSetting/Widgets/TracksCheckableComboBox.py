@@ -91,7 +91,7 @@ class TracksCheckableComboBox(QComboBox):
 
                 if object == self.view().viewport():
                     if event.type() == QEvent.MouseButtonRelease:
-                        index = self.view().indexAt(event.pos())
+                        index = self.view().indexAt(event.position().toPoint())
                         item = self.model().item(index.row())
                         if item.text().find("All Tracks") != -1:
                             if item.checkState() == Qt.CheckState.Checked or item.checkState() == Qt.CheckState.PartiallyChecked:

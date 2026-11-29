@@ -14,8 +14,12 @@ PYINSTALLER_WORK="$BUILD_DIR/pyinstaller-work"
 APPIMAGETOOL="$BUILD_DIR/appimagetool"
 APPIMAGETOOL_URL="https://github.com/pkgforge-dev/appimagetool/releases/download/0.7.1/appimagetool-full-x86_64-linux"
 APPIMAGETOOL_SHA256="072f5650fd6bc480f33598cddb1ac96a4676f41bb3f38cdef88d381ab1916d10"
+PYTHON_VERSION="${PYTHON_VERSION:-3.14.10}"
 
 mkdir -p "$BUILD_DIR" "$DIST"
+export UV_PYTHON_INSTALL_DIR="$BUILD_DIR/python"
+export UV_CACHE_DIR="$BUILD_DIR/uv-cache"
+export UV_LINK_MODE=copy
 
 if [ -r /etc/os-release ]; then
     # shellcheck disable=SC1091
@@ -32,12 +36,29 @@ if [ "$GLIBC_MAJOR" -gt 2 ] || { [ "$GLIBC_MAJOR" -eq 2 ] && [ "$GLIBC_MINOR" -g
     echo "         Use the Docker image described in packaging/AppImage/README.md for releases." >&2
 fi
 
-# 1. Reproducible Python environment
-if [ ! -x "$VENV/bin/python" ]; then
-    python3 -m venv "$VENV"
+# 1. Reproducible Python environment (CPython 3.14 + PySide6 6.12)
+if ! command -v uv >/dev/null 2>&1; then
+    echo "ERROR: uv is required. Install uv or use the Docker image." >&2
+    exit 1
 fi
-"$VENV/bin/pip" install --disable-pip-version-check --upgrade pip wheel >/dev/null
-"$VENV/bin/pip" install --disable-pip-version-check -r "$ROOT/packaging/linux-requirements.txt"
+REQ_FILE="$ROOT/packaging/linux-requirements.txt"
+REQ_HASH=$(sha256sum "$REQ_FILE" | cut -d' ' -f1)
+STAMP="$VENV/.requirements.sha256"
+RECREATE_VENV=0
+if [ ! -x "$VENV/bin/python" ]; then
+    RECREATE_VENV=1
+elif ! "$VENV/bin/python" -c 'import sys; raise SystemExit(0 if sys.version_info[:2] == (3, 14) else 1)' >/dev/null 2>&1; then
+    RECREATE_VENV=1
+elif [ ! -f "$STAMP" ] || [ "$(cat "$STAMP")" != "$REQ_HASH" ]; then
+    RECREATE_VENV=1
+fi
+if [ "$RECREATE_VENV" = 1 ]; then
+    rm -rf "$VENV"
+    uv venv --python "$PYTHON_VERSION" "$VENV"
+    uv pip install --python "$VENV/bin/python" -r "$REQ_FILE"
+    echo "$REQ_HASH" > "$STAMP"
+fi
+"$VENV/bin/python" -V
 
 # 2. PyInstaller onedir build
 rm -rf "$PYINSTALLER_DIST" "$PYINSTALLER_WORK" "$APPDIR"
@@ -65,6 +86,18 @@ mkdir -p "$APPDIR/usr/bin/Resources/Tools/Linux"
 cp -a "$BUILD_DIR/mkvtoolnix/." "$APPDIR/usr/bin/Resources/Tools/Linux/"
 chmod +x "$APPDIR/usr/bin/Resources/Tools/Linux/mkvmerge"
 chmod +x "$APPDIR/usr/bin/Resources/Tools/Linux/mkvpropedit"
+
+# PySide6 6.12 ships the Adwaita Wayland decoration plugin. Make sure it is
+# present even if the PyInstaller hook only collected the default bradient one.
+PYSIDE_DIR=$("$VENV/bin/python" -c 'import PySide6, os; print(os.path.dirname(PySide6.__file__))')
+ADWAITA_SRC="$PYSIDE_DIR/Qt/plugins/wayland-decoration-client/libadwaita.so"
+ADWAITA_DEST="$APPDIR/usr/bin/PySide6/Qt/plugins/wayland-decoration-client"
+if [ -f "$ADWAITA_SRC" ]; then
+    mkdir -p "$ADWAITA_DEST"
+    cp "$ADWAITA_SRC" "$ADWAITA_DEST/"
+else
+    echo "WARNING: libadwaita.so not found in PySide6; Wayland will use bradient." >&2
+fi
 
 # 5. AppImage metadata
 python3 "$ROOT/packaging/AppImage/extract-ico.py" \

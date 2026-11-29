@@ -105,17 +105,19 @@ https://github.com/yaser01/mkv-muxing-batch-gui/assets/52576632/33f8bf3e-600c-4e
 
 ## ⬇Downloads
 
-The MKV Muxing Batch GUI is compatible with Windows 7/8/8.1/10/11 32-bit/64-bit and most Linux distributions. 
+The MKV Muxing Batch GUI is compatible with Windows 10/11 x64 and most Linux distributions. Windows 7/8/8.1 and 32-bit builds are handled by the legacy `develop-PySide2` branch.
 You can download it from the project's [releases&nbsp;page](https://github.com/yaser01/mkv-muxing-batch-gui/releases).
 
 
 ### AppImage (x86_64)
 
 A single-file AppImage is built with [uruntime](https://github.com/VHSgunzo/uruntime)
-and bundles Python, Qt, MKVToolNix and the XCB helper libraries. It uses the
-host's glibc, libstdc++/libgcc and graphics stack, as is standard on glibc
-2.35+ desktops. It targets glibc 2.35+ (Ubuntu 22.04) and can be built from
-source with:
+and bundles Python 3.14, PySide6 6.12/Qt 6.12 LTS, MKVToolNix and the XCB
+helper libraries. On GNOME Wayland it uses Qt's Adwaita client-side decoration
+plugin (rounded window corners) while keeping the application's own theme for
+the widgets. It uses the host's glibc, libstdc++/libgcc and graphics stack, as
+is standard on glibc 2.35+ desktops. It targets glibc 2.35+ (Ubuntu 22.04) and
+can be built from source with:
 
 ```bash
 docker build -t mkv-muxing-appimage packaging/AppImage
@@ -144,7 +146,7 @@ sudo apt install libxcb-cursor0
 ### Using Python Code Version
 
 1. Clone the repository :`git clone https://github.com/yaser01/mkv-muxing-batch-gui.git`.
-2. The main branch use ``PySide6`` library on version `6.6.1` which is tested on `python 3.10.8` working good and only supporting x64 systems.
+2. The main branch uses ``PySide6`` **6.12.0** (Qt 6.12 LTS) and is tested with `Python 3.14.10` on x64 systems.
 3. If you want to use on x32 systems you should switch to branch `develop-PySide2`: `git checkout develop-pyside2` which uses `PySide2 v5.14.0` and tested in `python 3.8.10`.
 4. After selecting the branch just make sure to use the mentioned python version as it's guaranteed to work perfect.
 5. Just run `pip install -r requirements.txt`.
@@ -152,6 +154,24 @@ sudo apt install libxcb-cursor0
 7. You may use `python3/pip3` instead of `python/pip` depending on your system.
 8. For linux users if you want to use another python version from the one that is already on your system it's recommended to use `pyenv`,if you didn't hear about it, you may read [this](https://askubuntu.com/a/1195153).
 9. Also, for linux users: as this app depends on mkvtoolnix it's very recommended to install it on your system before run the app from [here](https://mkvtoolnix.download/downloads.html).
+
+### Building on Windows
+
+The Qt6 x64 build targets **Windows 10/11 x64**, Python **3.14.10**, PySide6
+**6.12.0** (Qt 6.12 LTS) and PyInstaller **6.22.3**:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+pip install pyinstaller==6.22.3
+pyinstaller packaging\Windows\mkv-muxing-batch-gui.spec
+```
+
+The output is written to `dist\MKV Muxing Batch GUI\`. See
+[`packaging/Windows/README.md`](packaging/Windows/README.md) for the test
+checklist. Windows 7/8/8.1 and 32-bit builds remain on the legacy
+`develop-PySide2` branch (PySide2/Qt5).
 
 ### Updating The MKVmerge version
 You can manually update the mkvmerge version the app uses, but do this only if you're sure of what you're doing, as it may require a reinstallation:

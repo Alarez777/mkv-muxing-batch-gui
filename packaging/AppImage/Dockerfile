@@ -45,4 +45,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         xvfb \
     && rm -rf /var/lib/apt/lists/*
 
+# uv provides a portable CPython 3.14 toolchain without raising the glibc
+# baseline of the image. The application venv is created by the build script.
+RUN curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
+
 WORKDIR /work

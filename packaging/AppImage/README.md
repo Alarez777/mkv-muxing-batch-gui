@@ -8,11 +8,13 @@ available.
 
 ## What is bundled
 
-- Python + PySide6/Qt (PyInstaller)
+- Python 3.14 + PySide6 6.12/Qt 6.12 LTS (PyInstaller)
 - The application sources and `Resources`
 - MKVToolNix `mkvmerge` and `mkvpropedit` plus their complete library closure
   (taken from the official MKVToolNix AppImage)
 - The XCB/XKB libraries Qt needs but PySide6 does not ship
+- Qt's Adwaita Wayland decoration plugin (`libadwaita.so`) from the PySide6
+  6.12 wheel; `AppRun` selects it on GNOME-like desktops
 
 Not bundled on purpose (provided by the host): glibc, `libstdc++`,
 `libgcc_s`, OpenGL/EGL and the vendor driver, Wayland/X11 libraries, and
@@ -66,8 +68,10 @@ On Ubuntu 22.04 (or an equivalent glibc 2.35 environment):
 ./packaging/AppImage/build-appimage.sh
 ```
 
-The script installs the Python build dependencies in
-`build/appimage/venv`, so it does not modify the system Python.
+The script uses [`uv`](https://docs.astral.sh/uv/) to download CPython
+3.14.10 into `build/appimage/python` and creates the isolated
+`build/appimage/venv`; it does not modify the system Python. Install `uv`
+first if it is not already available.
 
 ## Test
 
@@ -93,8 +97,9 @@ when running from source. To keep the data next to the AppImage:
 
 | Component | Version |
 | --- | --- |
-| PySide6 | 6.6.1 |
-| psutil | 5.9.6 |
+| Python | 3.14.10 |
+| PySide6-Essentials / Qt | 6.12.0 / Qt 6.12 LTS |
+| psutil | 7.2.2 |
 | PyInstaller | 6.22.3 |
 | MKVToolNix | 104.0 |
 | appimagetool | 0.7.1 |
