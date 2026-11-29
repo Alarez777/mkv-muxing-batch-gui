@@ -112,8 +112,10 @@ You can download it from the project's [releases&nbsp;page](https://github.com/y
 ### AppImage (x86_64)
 
 A single-file AppImage is built with [uruntime](https://github.com/VHSgunzo/uruntime)
-and bundles Python, Qt, MKVToolNix and the XCB helper libraries. It targets
-glibc 2.35+ (Ubuntu 22.04) and can be built from source with:
+and bundles Python, Qt, MKVToolNix and the XCB helper libraries. It uses the
+host's glibc, libstdc++/libgcc and graphics stack, as is standard on glibc
+2.35+ desktops. It targets glibc 2.35+ (Ubuntu 22.04) and can be built from
+source with:
 
 ```bash
 docker build -t mkv-muxing-appimage packaging/AppImage

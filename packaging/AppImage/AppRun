@@ -1,14 +1,10 @@
 #!/bin/sh
 # AppImage entrypoint. uruntime sets APPDIR; when the AppDir is run
 # directly, fall back to the directory containing this script.
+# Wayland is used natively by default. If a host's graphics driver has
+# problems with Wayland, XWayland can still be forced with
+# QT_QPA_PLATFORM=xcb.
 APPDIR="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
-
-# Some Wayland compositors do not draw server-side decorations for Qt
-# windows. Prefer XWayland when both backends are available; users who want
-# native Wayland can run the AppImage with QT_QPA_PLATFORM=wayland.
-if [ -z "${QT_QPA_PLATFORM:-}" ] && [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ]; then
-    export QT_QPA_PLATFORM=xcb
-fi
 
 # qt5ct is a Qt5-only platform theme and cannot be used by this Qt6 app.
 # The XDG desktop portal theme provides the system color scheme instead.

@@ -14,15 +14,19 @@ available.
   (taken from the official MKVToolNix AppImage)
 - The XCB/XKB libraries Qt needs but PySide6 does not ship
 
-The AppImage still uses the host's graphics stack (libEGL/libGL and the
-vendor driver), as any Qt application does. A normal Linux desktop provides
-these libraries. The XCB helper libraries are bundled, so
-`libxcb-cursor0` is not required on the host.
+Not bundled on purpose (provided by the host): glibc, `libstdc++`,
+`libgcc_s`, OpenGL/EGL and the vendor driver, Wayland/X11 libraries, and
+fontconfig. Bundling `libstdc++`/`libgcc_s` would shadow the C++ runtime used
+by the host's graphics driver and can break EGL/Wayland initialization; this
+is also how the AppImage excludelist recommends handling them. The XCB helper
+libraries are bundled, so `libxcb-cursor0` is not required on the host.
 
-On Wayland sessions with XWayland available, `AppRun` launches the app through
-XWayland (`QT_QPA_PLATFORM=xcb`) because some compositors do not draw window
-decorations for Qt windows. Set `QT_QPA_PLATFORM=wayland` to force the native
-Wayland backend.
+Wayland is used natively by default. If a specific graphics driver has
+problems with Wayland, XWayland can still be forced with:
+
+```bash
+QT_QPA_PLATFORM=xcb ./mkv-muxing-batch-gui-<version>-x86_64.AppImage
+```
 
 The application follows the desktop color scheme by default. The theme button
 switches to a manual light/dark choice; "Follow system theme" can be enabled

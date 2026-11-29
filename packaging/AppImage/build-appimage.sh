@@ -105,6 +105,17 @@ rm -f "$APPDIR/usr/bin/libglib-2.0.so.0" \
       "$APPDIR/usr/bin/libgmodule-2.0.so.0" \
       "$APPDIR/usr/bin/libgthread-2.0.so.0"
 
+# PyInstaller bundles the build host's libstdc++/libgcc, and its bootloader
+# puts usr/bin on LD_LIBRARY_PATH. Host libraries loaded later into the same
+# process (Mesa/EGL, the NVIDIA driver, GTK) then resolve the older bundled
+# libstdc++ instead of their own; EGL initialization fails and Qt never loads
+# the Wayland client-side decoration plugin. Use the host's C++ runtime, as
+# recommended by the AppImage excludelist. Keep the copies inside
+# Resources/Tools/Linux/lib: they belong to the isolated MKVToolNix
+# subprocesses and do not load the host graphics stack.
+find "$APPDIR/usr/bin" -maxdepth 3 \
+    \( -name 'libstdc++.so.6*' -o -name 'libgcc_s.so.1*' \) -delete
+
 # The GTK3 platform theme is optional and depends on the host's GTK/GLib
 # stack. The app uses Fusion + the XDG desktop portal theme, which is enough
 # for the system color scheme. Removing it avoids noisy ABI mismatches.
