@@ -75,15 +75,18 @@ chmod +x "$APPDIR/AppRun"
 cp "$APPDIR/mkv-muxing-batch-gui.png" "$APPDIR/.DirIcon"
 
 # 6. Bundle the Qt/XCB libraries that PySide6 does not ship. They are
-#    installed in the Docker image; when running outside it we simply skip
-#    the missing files and let the host provide them.
+#    placed in PySide6/Qt/lib, which is on the RUNPATH of the Qt platform
+#    plugins, instead of in usr/bin. Keeping them out of the global search
+#    path avoids shadowing the host's X11/GLib libraries.
 copy_xcb() {
     for lib in $1; do
         [ -e "$lib" ] || continue
-        cp -L "$lib" "$APPDIR/usr/bin/"
+        cp -L "$lib" "$XCB_DEST/"
     done
 }
 XCB_DIR="/usr/lib/x86_64-linux-gnu"
+XCB_DEST="$APPDIR/usr/bin/PySide6/Qt/lib"
+mkdir -p "$XCB_DEST"
 if [ ! -e "$XCB_DIR/libxcb-cursor.so.0" ]; then
     echo "WARNING: libxcb-cursor0 is not installed on the build host." >&2
     echo "         The AppImage will require it on the target system." >&2
@@ -93,6 +96,19 @@ copy_xcb "$XCB_DIR/libxcb-*.so.*"
 copy_xcb "$XCB_DIR/libxkbcommon.so.*"
 copy_xcb "$XCB_DIR/libxkbcommon-x11.so.*"
 copy_xcb "$XCB_DIR/libX11-xcb.so.*"
+
+# PyInstaller pulls libglib in for the optional GTK3 platform theme. That
+# older copy conflicts with the host's libatspi (undefined symbol
+# g_once_init_leave_pointer), so let QtCore use the host's GLib instead.
+rm -f "$APPDIR/usr/bin/libglib-2.0.so.0" \
+      "$APPDIR/usr/bin/libgobject-2.0.so.0" \
+      "$APPDIR/usr/bin/libgmodule-2.0.so.0" \
+      "$APPDIR/usr/bin/libgthread-2.0.so.0"
+
+# The GTK3 platform theme is optional and depends on the host's GTK/GLib
+# stack. The app uses Fusion + the XDG desktop portal theme, which is enough
+# for the system color scheme. Removing it avoids noisy ABI mismatches.
+rm -f "$APPDIR/usr/bin/PySide6/Qt/plugins/platformthemes/libqgtk3.so"
 
 # 7. Build the AppImage with uruntime + DwarFS
 if [ ! -x "$APPIMAGETOOL" ]; then

@@ -20,6 +20,9 @@ class ThemeButton(QPushButton):
             self.set_tool_tip_when_light()
 
     def theme_button_clicked(self):
+        # A manual choice overrides the system color scheme until the user
+        # enables "Follow system theme" again in the options dialog.
+        Options.Follow_System_Theme = False
         if Options.Dark_Mode:
             apply_light_mode()
             self.set_tool_tip_when_light()

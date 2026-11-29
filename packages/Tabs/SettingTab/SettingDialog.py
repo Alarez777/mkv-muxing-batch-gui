@@ -48,6 +48,7 @@ class SettingDialog(MyDialog):
         self.preset_tab_rename_button = PresetTabRenameButton()
         self.preset_tab_set_default_button = PresetTabSetDefaultButton()
         self.preset_tab_ask_on_start_check_box = QCheckBox("Ask for preset on startup")
+        self.follow_system_theme_check_box = QCheckBox("Follow system theme")
         self.preset_tab_setting_layout = QHBoxLayout()
         self.current_tab_index = 0
         self.current_preset_tab = None
@@ -58,6 +59,7 @@ class SettingDialog(MyDialog):
         self.preset_tab_setting_layout.addWidget(self.preset_tab_delete_button)
         self.preset_tab_setting_layout.addWidget(self.preset_tab_set_default_button)
         self.preset_tab_setting_layout.addStretch(200)
+        self.preset_tab_setting_layout.addWidget(self.follow_system_theme_check_box)
         self.preset_tab_setting_layout.addWidget(self.preset_tab_ask_on_start_check_box)
         self.preset_tab_setting_layout.setContentsMargins(0, 0, 0, 0)
         self.buttons_layout = QHBoxLayout()
@@ -97,6 +99,7 @@ class SettingDialog(MyDialog):
         self.current_tab_index = Options.FavoritePresetId
         self.current_preset_tab = self.preset_tabs[self.current_tab_index]
         self.preset_tab_ask_on_start_check_box.setChecked(Options.Choose_Preset_On_Startup)
+        self.follow_system_theme_check_box.setChecked(Options.Follow_System_Theme)
         self.update_rename_button_current_tab_name()
 
     def setup_ui(self):
@@ -128,6 +131,7 @@ class SettingDialog(MyDialog):
             default_options.append(temp_default_options)
         Options.DefaultPresets = default_options.copy()
         Options.Choose_Preset_On_Startup = self.preset_tab_ask_on_start_check_box.isChecked()
+        Options.Follow_System_Theme = self.follow_system_theme_check_box.isChecked()
         Options.FavoritePresetId = self.preset_tab_comboBox.activated_preset_id
         save_options()
 

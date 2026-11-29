@@ -19,6 +19,15 @@ vendor driver), as any Qt application does. A normal Linux desktop provides
 these libraries. The XCB helper libraries are bundled, so
 `libxcb-cursor0` is not required on the host.
 
+On Wayland sessions with XWayland available, `AppRun` launches the app through
+XWayland (`QT_QPA_PLATFORM=xcb`) because some compositors do not draw window
+decorations for Qt windows. Set `QT_QPA_PLATFORM=wayland` to force the native
+Wayland backend.
+
+The application follows the desktop color scheme by default. The theme button
+switches to a manual light/dark choice; "Follow system theme" can be enabled
+again in the Options dialog.
+
 The glibc target is **2.35+** (Ubuntu 22.04). uruntime itself is static, but it
 does not lower the glibc requirement of the PyInstaller/Python build.
 
