@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=MKV Muxing Batch GUI
+GenericName=Matroska muxing tool
+Comment=Mux videos with subtitles, audio, chapters and attachments
+Exec=mkv-muxing-batch-gui %F
+Icon=mkv-muxing-batch-gui
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+Keywords=mkv;mux;subtitle;audio;chapter;matroska;
+StartupNotify=true
+StartupWMClass=mkv-muxing-batch-gui

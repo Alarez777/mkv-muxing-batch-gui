@@ -1,0 +1,9 @@
+#!/bin/sh
+# AppImage entrypoint. uruntime sets APPDIR; when the AppDir is run
+# directly, fall back to the directory containing this script.
+APPDIR="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
+
+# Make the Qt/XCB libraries bundled in usr/bin available to the application.
+export LD_LIBRARY_PATH="$APPDIR/usr/bin${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+exec "$APPDIR/usr/bin/mkv-muxing-batch-gui" "$@"

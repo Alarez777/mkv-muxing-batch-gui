@@ -109,6 +109,21 @@ The MKV Muxing Batch GUI is compatible with Windows 7/8/8.1/10/11 32-bit/64-bit 
 You can download it from the project's [releases&nbsp;page](https://github.com/yaser01/mkv-muxing-batch-gui/releases).
 
 
+### AppImage (x86_64)
+
+A single-file AppImage is built with [uruntime](https://github.com/VHSgunzo/uruntime)
+and bundles Python, Qt, MKVToolNix and the XCB helper libraries. It targets
+glibc 2.35+ (Ubuntu 22.04) and can be built from source with:
+
+```bash
+docker build -t mkv-muxing-appimage packaging/AppImage
+docker run --rm -v "$PWD:/work" -w /work -e HOME=/tmp -u "$(id -u):$(id -g)" \
+  mkv-muxing-appimage ./packaging/AppImage/build-appimage.sh
+```
+
+The result is written to `dist/`. See
+[`packaging/AppImage/README.md`](packaging/AppImage/README.md) for details.
+
 ### For Linux Users
 The deployed app available in downloads only support glibc 2.35 and above like: Ubuntu 22.04/up , Mint 21.2/up, Fedora 38/up and others [i can't test them all]
 Before starting the app, install the following libraries [not always needed as most of them included in the app]:
@@ -117,6 +132,13 @@ sudo apt-get install -y libpugixml-dev
 sudo apt-get install -y libmatroska-dev
 sudo apt install libxcb-cursor0
 ```
+
+> [!NOTE]
+> The AppImage already bundles MKVToolNix and the XCB helper libraries. The
+> packages above are only needed when using the portable tarball or running
+> the Python source version. A normal desktop with OpenGL/EGL is still
+> required, as for any Qt application.
+
 ### Using Python Code Version
 
 1. Clone the repository :`git clone https://github.com/yaser01/mkv-muxing-batch-gui.git`.

@@ -1,0 +1,124 @@
+#!/bin/sh
+# Build a Linux x86_64 AppImage using PyInstaller + uruntime (through the
+# pkgforge appimagetool). For release builds run this on Ubuntu 22.04 (glibc
+# 2.35) or with packaging/AppImage/Dockerfile.
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+BUILD_DIR="$ROOT/build/appimage"
+APPDIR="$BUILD_DIR/AppDir"
+DIST="$ROOT/dist"
+VENV="$BUILD_DIR/venv"
+PYINSTALLER_DIST="$BUILD_DIR/pyinstaller-dist"
+PYINSTALLER_WORK="$BUILD_DIR/pyinstaller-work"
+APPIMAGETOOL="$BUILD_DIR/appimagetool"
+APPIMAGETOOL_URL="https://github.com/pkgforge-dev/appimagetool/releases/download/0.7.1/appimagetool-full-x86_64-linux"
+APPIMAGETOOL_SHA256="072f5650fd6bc480f33598cddb1ac96a4676f41bb3f38cdef88d381ab1916d10"
+
+mkdir -p "$BUILD_DIR" "$DIST"
+
+if [ -r /etc/os-release ]; then
+    # shellcheck disable=SC1091
+    . /etc/os-release
+fi
+echo "Build host: ${PRETTY_NAME:-unknown}"
+
+GLIBC_VERSION=$(ldd --version | head -n 1 | sed 's/.* //')
+GLIBC_MAJOR=${GLIBC_VERSION%%.*}
+GLIBC_REST=${GLIBC_VERSION#*.}
+GLIBC_MINOR=${GLIBC_REST%%.*}
+if [ "$GLIBC_MAJOR" -gt 2 ] || { [ "$GLIBC_MAJOR" -eq 2 ] && [ "$GLIBC_MINOR" -gt 35 ]; }; then
+    echo "WARNING: building on glibc $GLIBC_VERSION; the AppImage will require glibc > 2.35." >&2
+    echo "         Use the Docker image described in packaging/AppImage/README.md for releases." >&2
+fi
+
+# 1. Reproducible Python environment
+if [ ! -x "$VENV/bin/python" ]; then
+    python3 -m venv "$VENV"
+fi
+"$VENV/bin/pip" install --disable-pip-version-check --upgrade pip wheel >/dev/null
+"$VENV/bin/pip" install --disable-pip-version-check -r "$ROOT/packaging/linux-requirements.txt"
+
+# 2. PyInstaller onedir build
+rm -rf "$PYINSTALLER_DIST" "$PYINSTALLER_WORK" "$APPDIR"
+"$VENV/bin/pyinstaller" --noconfirm --clean \
+    --distpath "$PYINSTALLER_DIST" \
+    --workpath "$PYINSTALLER_WORK" \
+    "$ROOT/packaging/AppImage/mkv-muxing-batch-gui.spec"
+
+# 3. Self-contained MKVToolNix
+"$ROOT/packaging/AppImage/fetch-mkvtoolnix.sh"
+
+# 4. AppDir layout
+mkdir -p "$APPDIR/usr/bin"
+cp -a "$PYINSTALLER_DIST/mkv-muxing-batch-gui/." "$APPDIR/usr/bin/"
+
+# Windows-only resources are not used on Linux.
+rm -rf "$APPDIR/usr/bin/Resources/DLL"
+rm -rf "$APPDIR/usr/bin/Resources/Tools/Windows32"
+rm -rf "$APPDIR/usr/bin/Resources/Tools/Windows64"
+rm -rf "$APPDIR/usr/bin/Resources/Tools/Other Systems"
+
+# Replace the old bundled Linux tools with the complete MKVToolNix set.
+rm -rf "$APPDIR/usr/bin/Resources/Tools/Linux"
+mkdir -p "$APPDIR/usr/bin/Resources/Tools/Linux"
+cp -a "$BUILD_DIR/mkvtoolnix/." "$APPDIR/usr/bin/Resources/Tools/Linux/"
+chmod +x "$APPDIR/usr/bin/Resources/Tools/Linux/mkvmerge"
+chmod +x "$APPDIR/usr/bin/Resources/Tools/Linux/mkvpropedit"
+
+# 5. AppImage metadata
+python3 "$ROOT/packaging/AppImage/extract-ico.py" \
+    "$ROOT/Resources/Icons/App.ico" "$APPDIR/mkv-muxing-batch-gui.png"
+cp "$ROOT/packaging/AppImage/mkv-muxing-batch-gui.desktop" "$APPDIR/"
+cp "$ROOT/packaging/AppImage/AppRun" "$APPDIR/AppRun"
+chmod +x "$APPDIR/AppRun"
+cp "$APPDIR/mkv-muxing-batch-gui.png" "$APPDIR/.DirIcon"
+
+# 6. Bundle the Qt/XCB libraries that PySide6 does not ship. They are
+#    installed in the Docker image; when running outside it we simply skip
+#    the missing files and let the host provide them.
+copy_xcb() {
+    for lib in $1; do
+        [ -e "$lib" ] || continue
+        cp -L "$lib" "$APPDIR/usr/bin/"
+    done
+}
+XCB_DIR="/usr/lib/x86_64-linux-gnu"
+if [ ! -e "$XCB_DIR/libxcb-cursor.so.0" ]; then
+    echo "WARNING: libxcb-cursor0 is not installed on the build host." >&2
+    echo "         The AppImage will require it on the target system." >&2
+fi
+copy_xcb "$XCB_DIR/libxcb.so.*"
+copy_xcb "$XCB_DIR/libxcb-*.so.*"
+copy_xcb "$XCB_DIR/libxkbcommon.so.*"
+copy_xcb "$XCB_DIR/libxkbcommon-x11.so.*"
+copy_xcb "$XCB_DIR/libX11-xcb.so.*"
+
+# 7. Build the AppImage with uruntime + DwarFS
+if [ ! -x "$APPIMAGETOOL" ]; then
+    echo "Downloading appimagetool..."
+    curl -fL --retry 3 --retry-delay 2 -o "$APPIMAGETOOL" "$APPIMAGETOOL_URL"
+    chmod +x "$APPIMAGETOOL"
+fi
+echo "$APPIMAGETOOL_SHA256  $APPIMAGETOOL" | sha256sum -c -
+
+VERSION=$(sed -n 's/^Version = "\(.*\)"/\1/p' "$ROOT/packages/Startup/Version.py")
+if [ -z "$VERSION" ]; then
+    echo "ERROR: could not read the application version" >&2
+    exit 1
+fi
+OUTPUT_NAME="mkv-muxing-batch-gui-${VERSION}-x86_64.AppImage"
+
+echo "Building $OUTPUT_NAME..."
+SQUASHFS_METADATA_SIDECAR=1 VERSION="$VERSION" "$APPIMAGETOOL" "$APPDIR" \
+    --output "$DIST" \
+    --name "$OUTPUT_NAME" \
+    --update-info "gh-releases-zsync|yaser01|mkv-muxing-batch-gui|latest|*x86_64.AppImage.zsync"
+
+test -x "$DIST/$OUTPUT_NAME"
+echo
+echo "AppImage: $DIST/$OUTPUT_NAME"
+ls -lh "$DIST/$OUTPUT_NAME"
+if [ -f "$DIST/$OUTPUT_NAME.zsync" ]; then
+    ls -lh "$DIST/$OUTPUT_NAME.zsync"
+fi

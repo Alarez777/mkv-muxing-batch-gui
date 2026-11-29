@@ -10,3 +10,7 @@
 /Testing/
 *.pyc
 test.py
+/build/
+/dist/
+/.venv-build/
+/squashfs-root/
