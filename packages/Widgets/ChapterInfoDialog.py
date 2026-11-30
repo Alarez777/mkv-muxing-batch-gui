@@ -32,6 +32,9 @@ class ChapterInfoDialog(MyDialog):
         self.main_layout.addLayout(self.buttons_layout, 2, 0, 1, -1)
         self.main_layout.setContentsMargins(20, 20, 20, 20)
         self.setLayout(self.main_layout)
+        self.setMinimumSize(500, 300)
+        self.resize(550, 350)
+        self.setSizeGripEnabled(True)
 
         self.setup_ui()
         self.signal_connect()
@@ -59,10 +62,6 @@ class ChapterInfoDialog(MyDialog):
     def set_default_buttons(self):
         self.yes_button.setDefault(True)
         self.yes_button.setFocus()
-
-    def showEvent(self, a0: QtGui.QShowEvent) -> None:
-        super().showEvent(a0)
-        self.setFixedSize(self.size())
 
     def execute(self):
         self.exec()

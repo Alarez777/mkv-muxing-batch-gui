@@ -1,9 +1,8 @@
 # import faulthandler
-from PySide6 import QtGui
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QHBoxLayout, \
-    QGridLayout, QLabel, QPushButton, QCheckBox
+    QGridLayout, QLabel, QPushButton, QCheckBox, QScrollArea, QFrame
 from packages.Startup.Options import Options, save_options, get_names_list_of_presets
 from packages.Startup.GlobalFiles import InfoIconPath
 from packages.Startup.GlobalIcons import SettingIcon
@@ -27,7 +26,9 @@ class SettingDialog(MyDialog):
         super().__init__(parent)
         self.setWindowIcon(SettingIcon)
         self.setWindowTitle("Options")
-        self.setMinimumWidth(screen_size.width() // 1.9)
+        self.setMinimumSize(int(screen_size.width() / 1.9), min(450, int(screen_size.height() * 0.6)))
+        self.resize(int(screen_size.width() / 1.9), min(int(screen_size.height() * 0.85), 700))
+        self.setSizeGripEnabled(True)
         self.message = QLabel()
         self.extra_message = QLabel()
         self.yes_button = QPushButton("OK")
@@ -75,12 +76,16 @@ class SettingDialog(MyDialog):
         self.setting_info_layout.addWidget(self.setting_about_button, stretch=0, alignment=Qt.AlignmentFlag.AlignRight)
 
         self.main_layout = QGridLayout()
+        self.preset_scroll_area = QScrollArea()
+        self.preset_scroll_area.setWidgetResizable(True)
+        self.preset_scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        self.preset_scroll_area.setWidget(self.current_preset_tab)
         self.main_layout.addLayout(self.preset_tab_setting_layout, 0, 0, 1, 1)
-        self.main_layout.addWidget(self.current_preset_tab, 1, 0, 1, 1)
+        self.main_layout.addWidget(self.preset_scroll_area, 1, 0, 1, 1)
         self.main_layout.addLayout(self.setting_info_layout, 2, 0, 1, 1)
         self.main_layout.addLayout(self.buttons_layout, 3, 0, 1, 1)
 
-        self.main_layout.setRowStretch(1, 0)
+        self.main_layout.setRowStretch(1, 1)
         self.main_layout.setRowStretch(2, 0)
         self.main_layout.setRowStretch(3, 0)
         self.main_layout.setContentsMargins(10, 10, 10, 10)
@@ -136,10 +141,11 @@ class SettingDialog(MyDialog):
         save_options()
 
     def change_current_preset_tab(self, tab_index):
-        self.main_layout.replaceWidget(self.current_preset_tab, self.preset_tabs[tab_index])
+        self.preset_scroll_area.takeWidget()
         self.current_preset_tab.hide()
-        self.preset_tabs[tab_index].show()
         self.current_preset_tab = self.preset_tabs[tab_index]
+        self.preset_scroll_area.setWidget(self.current_preset_tab)
+        self.current_preset_tab.show()
         # if tab_index == 0:
         #     self.preset_tab_delete_button.hide()
         # else:
@@ -156,10 +162,11 @@ class SettingDialog(MyDialog):
 
     def create_new_preset_tab(self):
         self.preset_tabs.append(PresetTabWidget(SingleDefaultPresetsData()))
-        self.main_layout.replaceWidget(self.current_preset_tab, self.preset_tabs[-1])
+        self.preset_scroll_area.takeWidget()
         self.current_preset_tab.hide()
-        self.preset_tabs[-1].show()
         self.current_preset_tab = self.preset_tabs[-1]
+        self.preset_scroll_area.setWidget(self.current_preset_tab)
+        self.current_preset_tab.show()
         self.preset_counter += 1
         self.current_tab_index = self.preset_counter - 1
         self.update_rename_button_current_tab_name()
@@ -171,17 +178,16 @@ class SettingDialog(MyDialog):
         self.preset_counter -= 1
         index_to_delete = self.current_tab_index
         if index_to_delete != 0:
-            to_switch_tab_index = index_to_delete - 1
-            self.current_tab_index = to_switch_tab_index
+            self.current_tab_index = index_to_delete - 1
         else:
-            to_switch_tab_index = index_to_delete + 1
             self.current_tab_index = index_to_delete
-        self.main_layout.replaceWidget(self.preset_tabs[index_to_delete], self.preset_tabs[to_switch_tab_index])
+        self.preset_scroll_area.takeWidget()
         self.preset_tab_comboBox.delete_tab(index_to_remove=index_to_delete, new_selected_index=self.current_tab_index)
         self.preset_tabs[index_to_delete].hide()
         self.preset_tabs[index_to_delete].deleteLater()
         del self.preset_tabs[index_to_delete]
         self.current_preset_tab = self.preset_tabs[self.current_tab_index]
+        self.preset_scroll_area.setWidget(self.current_preset_tab)
         self.current_preset_tab.show()
         self.update_rename_button_current_tab_name()
         if self.preset_counter >= 2:
@@ -199,10 +205,6 @@ class SettingDialog(MyDialog):
         self.preset_tab_set_default_button.set_disabled()
         self.preset_tab_comboBox.set_activated_preset_id(new_default_preset_id)
         self.preset_tab_comboBox.updateText(self.preset_tab_comboBox.currentText())
-
-    def showEvent(self, a0: QtGui.QShowEvent) -> None:
-        super().showEvent(a0)
-        self.setFixedHeight(self.size().height())
 
     def disable_question_mark_window(self):
         self.setWindowFlag(Qt.WindowType.WindowContextHelpButtonHint, on=False)
