@@ -76,7 +76,7 @@ class ExtensionsCheckableComboBox(QComboBox):
 
                 if object == self.view().viewport():
                     if event.type() == QEvent.MouseButtonRelease:
-                        index = self.view().indexAt(event.pos())
+                        index = self.view().indexAt(event.position().toPoint())
                         item = self.current_model.item(index.row())
                         if item.checkState() == Qt.CheckState.Checked:
                             item.setCheckState(Qt.CheckState.Unchecked)

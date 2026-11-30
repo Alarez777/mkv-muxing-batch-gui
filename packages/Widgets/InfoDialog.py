@@ -26,6 +26,10 @@ class InfoDialog(MyDialog):
         self.main_layout.addLayout(self.buttons_layout, 2, 4, 1, -1)
         self.main_layout.setContentsMargins(20, 20, 20, 20)
         self.setLayout(self.main_layout)
+        self.message.setWordWrap(True)
+        self.setMinimumSize(QtCore.QSize(500, 250))
+        self.resize(600, 300)
+        self.setSizeGripEnabled(True)
 
         self.setup_ui()
         self.signal_connect()
@@ -61,10 +65,6 @@ class InfoDialog(MyDialog):
 
     def set_default_buttons(self):
         self.yesButton.setDefault(True)
-
-    def showEvent(self, a0: QtGui.QShowEvent) -> None:
-        super().showEvent(a0)
-        self.setFixedSize(self.size())
 
     def execute(self):
         self.exec()

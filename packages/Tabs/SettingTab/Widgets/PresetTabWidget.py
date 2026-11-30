@@ -16,6 +16,11 @@ from packages.Widgets.SingleDefaultPresetsData import SingleDefaultPresetsData
 
 def try_to_create_windows_vista_style():
     style = QStyleFactory.create("windowsvista")
+    if style is None:
+        # The windowsvista style only exists on Windows. Without this
+        # fallback, creating the Options dialog raises when setStyle(None)
+        # is called on Linux.
+        return QStyleFactory.create("Fusion")
     if str(style.__class__).find("PySide6.QtGui.QStandardItem") != -1:
         return try_to_create_windows_vista_style()
     return style

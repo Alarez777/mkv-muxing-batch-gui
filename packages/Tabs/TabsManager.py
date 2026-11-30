@@ -3,6 +3,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QTabWidget, QHBoxLayout, QWidget
 
 from packages.Startup import ColorThems
+from packages.Startup.MainApplication import MainApplication
 from packages.Startup.Options import Options
 from packages.Startup.SetupThems import get_dark_palette, get_light_palette
 from packages.Tabs.AttachmentTab.AttachmentSelection import AttachmentSelectionSetting
@@ -84,9 +85,14 @@ class TabsManager(QTabWidget):
         self.mux_setting_tab.update_task_bar_clear_signal.connect(self.update_task_bar_clear_signal.emit)
         self.currentChanged.connect(self.current_tab_changed)
         self.theme_button.dark_mode_updated_signal.connect(self.update_theme_mode_state)
+        MainApplication.styleHints().colorSchemeChanged.connect(self.system_color_scheme_changed)
 
     def start_muxing(self):
         self.task_bar_start_muxing_signal.emit()
+
+    def system_color_scheme_changed(self, scheme):
+        if Options.Follow_System_Theme:
+            self.update_theme_mode_state()
 
     def setup_tabs_theme(self):
         activate_color, disabled_color = get_activate_and_disabled_color_according_to_current_theme()

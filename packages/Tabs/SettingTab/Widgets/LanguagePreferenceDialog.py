@@ -1,4 +1,3 @@
-from PySide6 import QtGui
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtWidgets import QVBoxLayout, QPushButton, QHBoxLayout, QLabel, QAbstractItemView
 
@@ -42,6 +41,9 @@ class LanguagePreferenceDialog(MyDialog):
         self.setup_main_layout()
         self.disable_question_mark_window()
         self.signal_connect()
+        self.setMinimumSize(QSize(700, 450))
+        self.resize(700, 450)
+        self.setSizeGripEnabled(True)
 
     def setup_tools_layout(self):
         self.tools_layout.addStretch()
@@ -62,9 +64,9 @@ class LanguagePreferenceDialog(MyDialog):
         self.available_language_list.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
 
     def setup_language_preference_layout(self):
-        self.language_preference_layout.addLayout(self.selected_language_layout)
+        self.language_preference_layout.addLayout(self.selected_language_layout, 1)
         self.language_preference_layout.addLayout(self.tools_layout)
-        self.language_preference_layout.addLayout(self.available_language_layout)
+        self.language_preference_layout.addLayout(self.available_language_layout, 1)
 
     def setup_dialog_buttons_layout(self):
         self.dialog_buttons_layout.addStretch()
@@ -136,10 +138,6 @@ class LanguagePreferenceDialog(MyDialog):
     def click_no(self):
         self.current_favorite = self.old_favorite.copy()
         self.close()
-
-    def showEvent(self, a0: QtGui.QShowEvent) -> None:
-        super().showEvent(a0)
-        self.setFixedSize(QSize(self.size().width() + 30, self.size().height()))
 
     def disable_question_mark_window(self):
         self.setWindowFlag(Qt.WindowType.WindowContextHelpButtonHint, on=False)

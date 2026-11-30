@@ -1,0 +1,29 @@
+#!/bin/sh
+# AppImage entrypoint. uruntime sets APPDIR; when the AppDir is run
+# directly, fall back to the directory containing this script.
+# Wayland is used natively by default. If a host's graphics driver has
+# problems with Wayland, XWayland can still be forced with
+# QT_QPA_PLATFORM=xcb.
+APPDIR="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
+
+# Qt 6.12 ships an Adwaita Wayland decoration plugin. On GNOME-like desktops
+# it provides native-looking client-side decorations (rounded corners); other
+# compositors keep Qt's default. The user can override the decoration plugin.
+if [ -n "${WAYLAND_DISPLAY:-}" ] \
+   && { [ -z "${QT_QPA_PLATFORM:-}" ] || [ "${QT_QPA_PLATFORM}" = "wayland" ]; }; then
+    case "${XDG_CURRENT_DESKTOP:-}" in
+        *GNOME*|*Ubuntu*|*Unity*)
+            if [ -z "${QT_WAYLAND_DECORATION:-}" ]; then
+                export QT_WAYLAND_DECORATION=adwaita
+            fi
+            ;;
+    esac
+fi
+
+# qt5ct is a Qt5-only platform theme and cannot be used by this Qt6 app.
+# The XDG desktop portal theme provides the system color scheme instead.
+if [ -z "${QT_QPA_PLATFORMTHEME:-}" ] || [ "${QT_QPA_PLATFORMTHEME}" = "qt5ct" ]; then
+    export QT_QPA_PLATFORMTHEME=xdgdesktopportal
+fi
+
+exec "$APPDIR/usr/bin/mkv-muxing-batch-gui" "$@"

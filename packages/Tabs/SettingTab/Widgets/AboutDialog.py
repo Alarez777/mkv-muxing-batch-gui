@@ -72,6 +72,9 @@ class AboutDialog(MyDialog):
         self.main_layout.addLayout(self.buttons_layout)
         # self.main_layout.setContentsMargins(20, 20, 20, 20)
         self.setLayout(self.main_layout)
+        self.setMinimumSize(QSize(500, 450))
+        self.resize(550, 500)
+        self.setSizeGripEnabled(True)
         self.setup_ui()
         self.signal_connect()
 
@@ -93,10 +96,6 @@ class AboutDialog(MyDialog):
 
     def disable_question_mark_window(self):
         self.setWindowFlag(QtCore.Qt.WindowType.WindowContextHelpButtonHint, on=False)
-
-    def showEvent(self, a0: QtGui.QShowEvent) -> None:
-        super().showEvent(a0)
-        self.setFixedSize(QSize(self.size().width() + 30, self.size().height()))
 
     def execute(self):
         self.exec()
