@@ -1,0 +1,63 @@
+name: Build Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Build Windows 10/11 x64
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          architecture: "x64"
+          check-latest: true
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller==6.22.3
+
+      - name: Verify imports and dependency tree
+        run: |
+          python -c "import PySide6, psutil, comtypes; from PySide6.QtCore import qVersion; print('PySide6', PySide6.__version__, 'Qt', qVersion(), 'psutil', psutil.__version__)"
+          pip check
+
+      - name: Build Windows onedir
+        run: |
+          pyinstaller --noconfirm --clean packaging\Windows\mkv-muxing-batch-gui.spec
+
+      - name: Verify build output
+        run: |
+          if (-not (Test-Path "dist\MKV Muxing Batch GUI\MKV Muxing Batch GUI.exe")) {
+            throw "PyInstaller did not produce the expected executable"
+          }
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mkv-muxing-batch-gui-windows-x64
+          path: dist/MKV Muxing Batch GUI
+          if-no-files-found: error
+          retention-days: 14

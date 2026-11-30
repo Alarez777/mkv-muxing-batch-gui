@@ -1,0 +1,74 @@
+name: Build AppImage
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - "feature/**"
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: appimage-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  appimage:
+    name: Build AppImage (x86_64, glibc 2.35)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build build container
+        run: |
+          docker build \
+            -t mkv-muxing-appimage:22.04 \
+            -f packaging/AppImage/Dockerfile \
+            packaging/AppImage
+
+      - name: Build AppImage
+        run: |
+          docker run --rm \
+            -v "$PWD:/work" \
+            -w /work \
+            -e HOME=/tmp \
+            -u "$(id -u):$(id -g)" \
+            mkv-muxing-appimage:22.04 \
+            ./packaging/AppImage/build-appimage.sh
+
+      - name: Verify bundled MKVToolNix
+        run: |
+          appimage=$(ls dist/*.AppImage)
+          "$appimage" --appimage-extract
+          LD_LIBRARY_PATH="$PWD/squashfs-root/usr/bin/Resources/Tools/Linux/lib" \
+            "$PWD/squashfs-root/usr/bin/Resources/Tools/Linux/mkvmerge" -V
+          LD_LIBRARY_PATH="$PWD/squashfs-root/usr/bin/Resources/Tools/Linux/lib" \
+            "$PWD/squashfs-root/usr/bin/Resources/Tools/Linux/mkvpropedit" -V
+
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mkv-muxing-batch-gui-appimage
+          path: |
+            dist/*.AppImage
+            dist/*.zsync
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish release assets
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.AppImage
+            dist/*.zsync
+          generate_release_notes: true

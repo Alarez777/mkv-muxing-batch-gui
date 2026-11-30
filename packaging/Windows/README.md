@@ -46,3 +46,11 @@ executable, matching `GlobalFiles.py`'s `sys.argv[0]` lookup.
 This spec is the PyInstaller 6 replacement for the old
 `Prepare Exe.rar`/`SpecFile.spec`; it must be validated on a Windows build
 machine before publishing.
+
+## CI
+
+The GitHub Actions workflow
+[`.github/workflows/windows.yml`](../../.github/workflows/windows.yml) runs on
+Windows 2022 x64, installs Python 3.14 and the pinned dependencies, verifies
+the imports and builds the onedir artifact. It does not package the installer;
+that step remains release-specific.

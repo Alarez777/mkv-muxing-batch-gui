@@ -127,6 +127,9 @@ docker run --rm -v "$PWD:/work" -w /work -e HOME=/tmp -u "$(id -u):$(id -g)" \
 
 The result is written to `dist/`. See
 [`packaging/AppImage/README.md`](packaging/AppImage/README.md) for details.
+The GitHub Actions workflow
+[`.github/workflows/appimage.yml`](.github/workflows/appimage.yml) builds the
+AppImage on pushes/PRs and publishes the `.AppImage` + `.zsync` on version tags.
 
 ### For Linux Users
 The deployed app available in downloads only support glibc 2.35 and above like: Ubuntu 22.04/up , Mint 21.2/up, Fedora 38/up and others [i can't test them all]
@@ -171,7 +174,9 @@ pyinstaller packaging\Windows\mkv-muxing-batch-gui.spec
 The output is written to `dist\MKV Muxing Batch GUI\`. See
 [`packaging/Windows/README.md`](packaging/Windows/README.md) for the test
 checklist. Windows 7/8/8.1 and 32-bit builds remain on the legacy
-`develop-PySide2` branch (PySide2/Qt5).
+`develop-PySide2` branch (PySide2/Qt5). The GitHub Actions workflow
+[`.github/workflows/windows.yml`](.github/workflows/windows.yml) installs and
+validates the Windows dependencies and builds the onedir artifact.
 
 ### Updating The MKVmerge version
 You can manually update the mkvmerge version the app uses, but do this only if you're sure of what you're doing, as it may require a reinstallation:

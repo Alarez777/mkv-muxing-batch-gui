@@ -106,3 +106,10 @@ when running from source. To keep the data next to the AppImage:
 
 The MKVToolNix AppImage and appimagetool downloads are verified with SHA-256
 inside the build scripts.
+
+## CI
+
+The GitHub Actions workflow
+[`.github/workflows/appimage.yml`](../../.github/workflows/appimage.yml) runs
+the Docker build above on pushes and pull requests. On `v*` tags it also
+publishes the `.AppImage` and `.zsync` to the GitHub release.
