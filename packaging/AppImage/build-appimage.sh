@@ -169,11 +169,23 @@ if [ -z "$VERSION" ]; then
 fi
 OUTPUT_NAME="mkv-muxing-batch-gui-${VERSION}-x86_64.AppImage"
 
+# Keep AppImageUpdate tied to the repository that actually publishes the
+# release. GitHub Actions sets GITHUB_REPOSITORY; local builds default to the
+# fork that owns this working tree.
+if [ -n "${APPIMAGE_UPDATE_INFO:-}" ]; then
+    UPDATE_INFO="$APPIMAGE_UPDATE_INFO"
+else
+    UPDATE_REPOSITORY="${GITHUB_REPOSITORY:-Alarez777/mkv-muxing-batch-gui}"
+    UPDATE_OWNER=${UPDATE_REPOSITORY%%/*}
+    UPDATE_REPO=${UPDATE_REPOSITORY#*/}
+    UPDATE_INFO="gh-releases-zsync|${UPDATE_OWNER}|${UPDATE_REPO}|latest|*x86_64.AppImage.zsync"
+fi
+
 echo "Building $OUTPUT_NAME..."
 SQUASHFS_METADATA_SIDECAR=1 VERSION="$VERSION" "$APPIMAGETOOL" "$APPDIR" \
     --output "$DIST" \
     --name "$OUTPUT_NAME" \
-    --update-info "gh-releases-zsync|yaser01|mkv-muxing-batch-gui|latest|*x86_64.AppImage.zsync"
+    --update-info "$UPDATE_INFO"
 
 test -x "$DIST/$OUTPUT_NAME"
 echo

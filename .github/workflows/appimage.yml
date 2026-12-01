@@ -41,6 +41,7 @@ jobs:
             -v "$PWD:/work" \
             -w /work \
             -e HOME=/tmp \
+            -e GITHUB_REPOSITORY \
             -u "$(id -u):$(id -g)" \
             mkv-muxing-appimage:22.04 \
             ./packaging/AppImage/build-appimage.sh
