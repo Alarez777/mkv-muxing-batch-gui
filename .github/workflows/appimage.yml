@@ -1,32 +1,38 @@
-name: Build AppImage
+name: Build Linux assets
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to build
+        required: false
+        type: string
   push:
     branches:
       - main
       - "feature/**"
-    tags:
-      - "v*"
   pull_request:
     branches:
       - main
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: appimage-${{ github.ref }}
+  group: linux-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  appimage:
-    name: Build AppImage (x86_64, glibc 2.35)
+  linux:
+    name: Build Linux assets (x86_64, glibc 2.35)
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
 
       - name: Build build container
         run: |
@@ -55,21 +61,24 @@ jobs:
           LD_LIBRARY_PATH="$PWD/squashfs-root/usr/bin/Resources/Tools/Linux/lib" \
             "$PWD/squashfs-root/usr/bin/Resources/Tools/Linux/mkvpropedit" -V
 
-      - name: Upload AppImage artifact
+      - name: Build Linux portable tarball
+        run: ./packaging/Linux/build-portable.sh
+
+      - name: Verify Linux portable tarball
+        run: |
+          tarball=$(ls dist/*.tar.xz)
+          tar -tf "$tarball" | grep -q "^MKV Muxing Batch GUI/run.sh$"
+          tar -tf "$tarball" | grep -q "^MKV Muxing Batch GUI/mkv-muxing-batch-gui$"
+          tar -tf "$tarball" | grep -q "^MKV Muxing Batch GUI/Resources/Tools/Linux/mkvmerge$"
+          ls -lh "$tarball"
+
+      - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: mkv-muxing-batch-gui-appimage
+          name: mkv-muxing-batch-gui-linux-x64
           path: |
             dist/*.AppImage
             dist/*.zsync
+            dist/*.tar.xz
           if-no-files-found: error
           retention-days: 14
-
-      - name: Publish release assets
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            dist/*.AppImage
-            dist/*.zsync
-          generate_release_notes: true

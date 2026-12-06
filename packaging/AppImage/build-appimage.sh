@@ -162,7 +162,7 @@ if [ ! -x "$APPIMAGETOOL" ]; then
 fi
 echo "$APPIMAGETOOL_SHA256  $APPIMAGETOOL" | sha256sum -c -
 
-VERSION=$(sed -n 's/^Version = "\(.*\)"/\1/p' "$ROOT/packages/Startup/Version.py")
+VERSION=$(sed -n 's/^Version = "\(.*\)"/\1/p' "$ROOT/packages/Startup/Version.py" | tr -d '\r')
 if [ -z "$VERSION" ]; then
     echo "ERROR: could not read the application version" >&2
     exit 1
