@@ -60,6 +60,17 @@ dist/mkv-muxing-batch-gui-<version>-x86_64.AppImage
 dist/mkv-muxing-batch-gui-<version>-x86_64.AppImage.zsync
 ```
 
+The same AppDir is also packaged as a portable tarball; see
+[`packaging/Linux/README.md`](../Linux/README.md):
+
+```bash
+./packaging/Linux/build-portable.sh
+```
+
+```text
+dist/MKV.Muxing.Batch.GUI.x64.v<version>.Qt6.Linux.Portable.tar.xz
+```
+
 ## Build locally
 
 On Ubuntu 22.04 (or an equivalent glibc 2.35 environment):
@@ -111,5 +122,8 @@ inside the build scripts.
 
 The GitHub Actions workflow
 [`.github/workflows/appimage.yml`](../../.github/workflows/appimage.yml) runs
-the Docker build above on pushes and pull requests. On `v*` tags it also
-publishes the `.AppImage` and `.zsync` to the GitHub release.
+the Docker build above on pushes and pull requests, then builds the portable
+tarball and uploads the `.AppImage`, `.zsync` and `.tar.xz` as artifacts.
+[`.github/workflows/release.yml`](../../.github/workflows/release.yml) builds
+both Linux and Windows assets on `v*` tags and publishes them to the GitHub
+release.
