@@ -61,10 +61,10 @@ VIAddVersionKey /LANG=1033 "OriginalFilename" "MKV.Muxing.Batch.GUI.x64.v${VERSI
 
 !define MUI_ABORTWARNING
 !ifndef MUI_ICON
-  !define MUI_ICON "${__FILEDIR__}\..\..\Resources\Icons\App.ico"
+  !define MUI_ICON "..\..\Resources\Icons\App.ico"
 !endif
 !ifndef MUI_UNICON
-  !define MUI_UNICON "${__FILEDIR__}\..\..\Resources\Icons\App.ico"
+  !define MUI_UNICON "..\..\Resources\Icons\App.ico"
 !endif
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Launch ${APP_NAME}"
