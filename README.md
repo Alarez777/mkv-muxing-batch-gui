@@ -108,6 +108,23 @@ https://github.com/yaser01/mkv-muxing-batch-gui/assets/52576632/33f8bf3e-600c-4e
 The MKV Muxing Batch GUI is compatible with Windows 10/11 x64 and most Linux distributions. Windows 7/8/8.1 and 32-bit builds are handled by the legacy `develop-PySide2` branch.
 You can download it from the project's [releases&nbsp;page](https://github.com/yaser01/mkv-muxing-batch-gui/releases).
 
+### Release assets
+
+Each tagged release publishes:
+
+| Asset | Platform |
+| --- | --- |
+| `MKV.Muxing.Batch.GUI.x64.v<version>.Qt6.Windows.Installer.exe` | Windows 10/11 x64 installer |
+| `MKV.Muxing.Batch.GUI.x64.v<version>.Qt6.Windows.Portable.zip` | Windows 10/11 x64 portable |
+| `mkv-muxing-batch-gui-<version>-x86_64.AppImage` | Linux x86_64 AppImage |
+| `mkv-muxing-batch-gui-<version>-x86_64.AppImage.zsync` | AppImageUpdate delta |
+| `MKV.Muxing.Batch.GUI.x64.v<version>.Qt6.Linux.Portable.tar.xz` | Linux x86_64 portable |
+
+The installer is built with NSIS and installs per machine under
+`Program Files`. The GitHub Actions release workflow builds all assets from a
+`v*` tag; the same workflows build and validate them on pushes and pull
+requests without publishing.
+
 
 ### AppImage (x86_64)
 
@@ -129,7 +146,9 @@ The result is written to `dist/`. See
 [`packaging/AppImage/README.md`](packaging/AppImage/README.md) for details.
 The GitHub Actions workflow
 [`.github/workflows/appimage.yml`](.github/workflows/appimage.yml) builds the
-AppImage on pushes/PRs and publishes the `.AppImage` + `.zsync` on version tags.
+AppImage and the Linux portable tarball on pushes/PRs. The release workflow
+[`.github/workflows/release.yml`](.github/workflows/release.yml) publishes all
+release assets on version tags.
 
 ### For Linux Users
 The deployed app available in downloads only support glibc 2.35 and above like: Ubuntu 22.04/up , Mint 21.2/up, Fedora 38/up and others [i can't test them all]
@@ -173,10 +192,12 @@ pyinstaller packaging\Windows\mkv-muxing-batch-gui.spec
 
 The output is written to `dist\MKV Muxing Batch GUI\`. See
 [`packaging/Windows/README.md`](packaging/Windows/README.md) for the test
-checklist. Windows 7/8/8.1 and 32-bit builds remain on the legacy
-`develop-PySide2` branch (PySide2/Qt5). The GitHub Actions workflow
+checklist and the NSIS installer/portable packaging steps. Windows 7/8/8.1
+and 32-bit builds remain on the legacy `develop-PySide2` branch (PySide2/Qt5).
+The GitHub Actions workflow
 [`.github/workflows/windows.yml`](.github/workflows/windows.yml) installs and
-validates the Windows dependencies and builds the onedir artifact.
+validates the Windows dependencies, builds the onedir, creates the portable zip
+and installer, and validates a silent install/uninstall.
 
 ### Updating The MKVmerge version
 You can manually update the mkvmerge version the app uses, but do this only if you're sure of what you're doing, as it may require a reinstallation:
